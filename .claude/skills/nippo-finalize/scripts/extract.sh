@@ -10,7 +10,7 @@
 set -eu
 
 DATE="${1:-$(date +%Y-%m-%d)}"
-OUT_DIR="${2:-$(mktemp -d -t extract-learnings)}"
+OUT_DIR="${2:-$(mktemp -d -t nippo-finalize)}"
 PROJECTS_DIR="${CLAUDE_PROJECTS_DIR:-$HOME/.claude/projects}"
 NIPPO_DIR="${NIPPO_DIR:-$HOME/work/nippo}"
 NIPPO_DIR="${NIPPO_DIR%/}"
@@ -60,18 +60,21 @@ def ai_text:
 
 # このスキル自身の実行以降を材料に含めると、自己言及的な「学び」が混ざる。
 # セッション全体ではなく、起動した時点より後だけを落とす（同じセッションで先に行った作業は残す）
+# 切るのは最後の起動（＝今回の実行）。最初の起動で切ると、朝に前日分を締めたセッションで続けた作業を
+# 夜に当日分として抽出するとき、朝より後がすべて落ちてしまうため
+# extract-learnings は統合前の旧名。過去にその名前で起動したセッションも同じ扱いにする
 def is_self_invocation:
-  (.type == "user" and ((user_text) | test("<command-name>/?extract-learnings</command-name>")))
+  (.type == "user" and ((user_text) | test("<command-name>/?(nippo-finalize|extract-learnings)</command-name>")))
   or (.type == "assistant"
       and (((.message.content // []) | if type == "array" then . else [] end)
-           | any(.type? == "tool_use" and .name == "Skill" and ((.input.skill // "") | test("extract-learnings")))));
+           | any(.type? == "tool_use" and .name == "Skill" and ((.input.skill // "") | test("^(nippo-finalize|extract-learnings)$")))));
 
 # 組み込みのローカルコマンドは操作であって会話ではない。これだけのセッションを「発言あり」と数えないために除く
 def is_builtin_command:
   test("^/(model|clear|compact|config|status|cost|usage|mcp|permissions|resume|exit|fast|effort|context|memory|help|login|logout|doctor|rewind|export|ide|theme|vim|hooks|agents|plugin|statusline|add-dir|init|terminal-setup|upgrade|release-notes|bashes|todos|output-style)(\\s|$)");
 
 [inputs | fromjson? | select(type == "object")] as $all
-| ([$all | to_entries[] | select(.value | is_self_invocation) | .key] | first // ($all | length)) as $end
+| ([$all | to_entries[] | select(.value | is_self_invocation) | .key] | last // ($all | length)) as $end
 | $all[0:$end][]
 | select(.isSidechain | not)
 | (.timestamp // "" | epoch) as $t
