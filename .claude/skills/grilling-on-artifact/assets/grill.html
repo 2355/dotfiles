@@ -30,11 +30,13 @@ ul{margin:0;padding-left:1.3em}
 .muted{color:var(--muted)}
 .prose{display:grid;gap:8px}
 .preface{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
-.log details{border-top:1px solid var(--line);padding-block:8px}
-.log summary{cursor:pointer;font-weight:600}
+.log > details{border-top:1px solid var(--line);padding-block:8px}
+.log > details > summary{cursor:pointer;font-weight:600}
 .log .entries{display:grid;gap:10px;margin-top:10px}
 .entry{display:grid;gap:6px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:8px;min-width:0}
 .entry-q{font-weight:600}
+/* title だけでは何を問うたか思い出せないため、回答の前に質問本文を控えめに添える */
+.entry-body{font-size:13px;color:var(--muted);padding-bottom:6px;border-bottom:1px dashed var(--line)}
 .verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline}
 .tag{font-size:12px;font-weight:600;padding:0 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
 /* 補足（ユーザ）と回答（Claude）は話者の違いが一目で分かるよう、引用線の色と見出しで分ける */
@@ -280,6 +282,7 @@ button:disabled{opacity:.45;cursor:default}
       return `<details><summary>Round ${esc(d.n)}（${esc(d.questions?.length ?? 0)} 問）</summary><div class="entries">${
         (d.questions || []).map((q) => `<div class="entry">
           <div class="entry-q"><span class="qid">${esc(q.id)}</span>${esc(q.title)}</div>
+          ${q.body ? `<div class="entry-body prose">${md(q.body)}</div>` : ''}
           ${verdict(q, d.answers?.[q.id])}
           ${exchange(d.answers?.[q.id], replyOf(d, q.id))}
         </div>`).join('')
