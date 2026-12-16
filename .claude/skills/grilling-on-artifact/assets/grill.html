@@ -40,8 +40,9 @@ ul{margin:0;padding-left:1.3em}
 .log .entries{display:grid;gap:10px;margin-top:10px}
 .entry{display:grid;gap:6px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:8px;min-width:0}
 .entry-q{font-weight:600}
-/* title だけでは何を問うたか思い出せないため、回答の前に質問本文を控えめに添える */
+/* title だけでは何を問うたか思い出せないため、回答の前に質問本文と図を控えめに添える */
 .entry-body{font-size:13px;color:var(--muted);padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.entry-opt{display:grid;gap:4px;min-width:0}
 .verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline}
 .tag{font-size:12px;font-weight:600;padding:0 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
 /* 補足（ユーザ）と回答（Claude）は話者の違いが一目で分かるよう、引用線の色と見出しで分ける */
@@ -197,7 +198,7 @@ button:disabled{opacity:.45;cursor:default}
     return JSON.stringify({
       loaded, status: meta?.status, topic: meta?.topic, summary: meta?.summary, note: meta?.conclusionNote,
       fb: meta?.finalFeedback ?? null, cur: cur ? [cur.id, cur.questions, cur.preface, cur.prefaceDiagram] : null,
-      done: rounds.filter((r) => r.answers).map((r) => [r.id, r.questions, r.answers, r.replies]),
+      done: rounds.filter((r) => r.answers).map((r) => [r.id, r.questions, r.answers, r.replies, r.prefaceDiagram]),
       notice: notice && [notice.scope, notice.text], offline, sending, summaryDiagram: meta?.summaryDiagram,
     });
   }
@@ -257,14 +258,25 @@ button:disabled{opacity:.45;cursor:default}
     return `<${tag} class="status ${notice.kind}">${esc(notice.text)}</${tag}>`;
   }
 
+  // 質問は図を前提に書かれ、本文だけでは何を比べて決めたのか読み返せない。選ばなかった案や図の無い案も並べる
+  function renderAsked(q, a) {
+    const opts = Array.isArray(q.options) ? q.options : [];
+    const optDiagrams = Array.isArray(q.optionDiagrams) ? q.optionDiagrams : [];
+    const optFigs = optDiagrams.some((dg) => dg?.svg)
+      ? opts.map((o, i) => `<div class="entry-opt"><div>${a?.choice === 'option' && a.option === o ? '<span class="tag">選択</span> ' : ''}${inline(o)}</div>${fig(optDiagrams[i])}</div>`).join('')
+      : '';
+    const asked = (q.body ? md(q.body) : '') + fig(q.diagram) + optFigs;
+    return asked ? `<div class="entry-body prose">${asked}</div>` : '';
+  }
+
   function renderLog() {
     const done = rounds.filter((r) => r.answers);
     if (!done.length) return '';
     return `<section class="log"><h2>これまでの決定</h2>${done.map((d) => `
-      <details><summary>Round ${esc(d.n)}（${esc(d.questions?.length ?? 0)} 問）</summary><div class="entries">${
+      <details><summary>Round ${esc(d.n)}（${esc(d.questions?.length ?? 0)} 問）</summary><div class="entries">${fig(d.prefaceDiagram)}${
         (d.questions || []).map((q) => `<div class="entry">
           <div class="entry-q"><span class="qid">${esc(q.id)}</span>${esc(q.title)}</div>
-          ${q.body ? `<div class="entry-body prose">${md(q.body)}</div>` : ''}
+          ${renderAsked(q, d.answers?.[q.id])}
           ${verdict(q, d.answers?.[q.id])}
           ${exchange(d.answers?.[q.id], replyOf(d, q.id))}
         </div>`).join('')
