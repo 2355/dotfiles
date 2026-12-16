@@ -29,7 +29,7 @@ description: 指定週（省略時は先週）の日報・GitHub PR・Jira issue
 3. **Jira issue の検索**
    - `mcp__claude_ai_Atlassian__searchJiraIssuesUsingJql` を使う。
    - JQL: `assignee = currentUser() AND updated >= "${START}" AND updated <= "${END}" ORDER BY updated DESC`
-   - cloudId は `mcp__claude_ai_Atlassian__getAccessibleAtlassianResources` で取得（複数ある場合は `oned.atlassian.net` を優先）。
+   - cloudId は `mcp__claude_ai_Atlassian__getAccessibleAtlassianResources` で取得する。応答の `url` を `JIRA_URL` として保持し、チケットのリンクに使う。サイトが複数ある場合は、日報や PR に出てくる Jira キーが見つかるサイトを選ぶ。
 4. **前週の振り返りファイルの読み込み**
    - `~/work/nippo/{START の 7 日前}-week.md` を Read する。存在しなければ Try 追跡（Phase 3 / Phase 4 の該当部分）はスキップする。
 
@@ -38,7 +38,7 @@ description: 指定週（省略時は先週）の日報・GitHub PR・Jira issue
 集約データをユーザに提示してから、Keep / Problem の候補を `AskUserQuestion` で聞く。
 
 - 提示する内容:
-  - **開発タスク表**（Jira / 内容 / PR / state）。Jira キーがあれば PR タイトル等から抽出して該当 issue と紐付ける（PR タイトル先頭の `DEV-XX` / ブランチ名・本文に含まれる Jira キー）。
+  - **開発タスク表**（Jira / 内容 / PR / state）。Jira キーがあれば PR タイトル等から抽出して該当 issue と紐付ける（PR タイトル先頭の `PROJ-XX` / ブランチ名・本文に含まれる Jira キー）。
   - PR タイトルに Jira キーが含まれない PR は **別表（「その他の PR」など）** に分ける。
   - 日報から拾った学びの一覧（後で詳細化する）。
   - **前週の Try の追跡結果**（前週ファイルがある場合）。前週の Try 各項目について、今週のデータ（日報・PR・Jira）から達成状況の仮判定と根拠を示す。
@@ -59,7 +59,7 @@ description: 指定週（省略時は先週）の日報・GitHub PR・Jira issue
 
 | Jira | 内容 | PR | 状態 |
 | --- | --- | --- | --- |
-| [DEV-XXX](https://oned.atlassian.net/browse/DEV-XXX) | ... | [#NNNN](https://github.com/<owner>/<repo>/pull/NNNN) | merged / open |
+| [PROJ-XXX]({JIRA_URL}/browse/PROJ-XXX) | ... | [#NNNN](https://github.com/<owner>/<repo>/pull/NNNN) | merged / open |
 
 ### その他の PR（Jira 紐付けなし）
 
@@ -112,7 +112,7 @@ description: 指定週（省略時は先週）の日報・GitHub PR・Jira issue
 
 ## 重要な作法
 
-- **Jira キーは必ずリンク化する**。`DEV-XXX` 単体での記載は避け、`[DEV-XXX](https://oned.atlassian.net/browse/DEV-XXX)` の形にする。PR 番号も `[#NNNN](URL)` の形でリンクにする。
+- **Jira キーは必ずリンク化する**。`PROJ-XXX` 単体での記載は避け、`[PROJ-XXX]({JIRA_URL}/browse/PROJ-XXX)` の形にする。PR 番号も `[#NNNN](URL)` の形でリンクにする。
 - **「学んだこと」は要約せず詳細に書く**。日報の生メモを引き写すのではなく、トピックごとに整理して、「読み返したときに当時の理解が再現できる」レベルまで書き起こす。圧縮しすぎない。
 - **未作成の日報がある日は無視して進める**。代わりに PR / Jira の情報でカバーする。データが薄い日は無理にコメントを足さない。
 - **Problem には必ず対応する Try を書く**。Problem だけ書いて Try を空にしない。
