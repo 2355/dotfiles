@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>注文メールの後送り</title>
+<!-- 架空の PR を題材にした見本。CSS は土台として使い、使わない部品の分は消す。title・claude:search・本文は PR に合わせて書き直す。部品を一通り見せるために節を多くしてあるので、全部は真似しない。この種の説明コメントは公開するページに残さない。 -->
+<meta name="claude:search" content="架空の PR #123 の解説ページ。注文確定と確認メールの送信を切り離す変更を、図とカードで説明するレビューガイド。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0f10);--ink:light-dark(#141516,#ececea);--sub:light-dark(#55595d,#a9adb1);--head:light-dark(#b8f5d0,#123524);
+--rule:light-dark(#d5d8da,#3a3e42);--gray:light-dark(#eff0f1,#1c1e20);--box:light-dark(#fff,#27292c);
+--bl:light-dark(#e3eefc,#14263d);--bd:light-dark(#2767b8,#7db2f5);
+--gl:light-dark(#e0f4e5,#12301d);--gd:light-dark(#1f7443,#6fd394);
+--rl:light-dark(#fde6e4,#3d1a18);--rd:light-dark(#c0342b,#ff938a);--rf:#b3261e;
+--yl:light-dark(#fff1c2,#3d3210)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,"Noto Sans JP","Hiragino Sans",sans-serif;overflow-x:clip}
+header,section,footer{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+header>*,section>*,footer>*{max-width:1160px;margin-inline:auto}
+header{background:var(--head)}section+section{border-top:1px solid var(--rule)}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.25;margin-block:0 18px;text-wrap:balance;word-break:auto-phrase}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.35;margin-block:0 14px;word-break:auto-phrase}
+h3{font-size:17px;margin:0 0 4px;line-height:1.5}
+section>h3{margin-block:30px 10px}
+p{margin-block:0 14px}
+header ul{padding-left:1.2em;margin-block:0 14px}header li{margin:4px 0;max-width:52em}
+a{color:inherit;text-decoration-color:var(--bd);text-underline-offset:3px}
+code{font:.9em/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+small,figcaption{font-size:14px;color:var(--sub)}small{display:block;font-size:13px}header small{color:inherit;font-size:14px}
+figure{margin-block:18px 0}figcaption{margin-top:10px}
+
+/* 意味の色。箱・カード・表のセルのどれにも付けられる */
+.old{background:var(--box);border:1px solid var(--rule)}
+.keep{background:var(--bl);border:1.5px solid var(--bd)}
+.ok{background:var(--gl);border:1.5px solid var(--gd)}
+.del{background:var(--rl);border:1.5px dashed var(--rd)}
+.bad{background:var(--rf);color:#fff}
+.warn{background:var(--yl)}
+.bad small,.warn small{color:inherit}
+
+.flow{background:var(--gray);border-radius:10px;padding:14px 16px 16px}.flow+.flow{margin-top:14px}.flow h3{margin-bottom:10px}
+.row{display:flex}
+.row>div{flex:1 1 0;border-radius:8px;padding:10px 13px;font-size:15px;line-height:1.55}
+.row>i{flex:0 0 104px;font-style:normal;font-size:13px;line-height:1.3;text-align:center;align-self:center;color:var(--sub);padding-inline:4px}
+.row>i::after{content:"→";display:block;font-size:22px;line-height:1;color:var(--ink)}
+.row>.if{display:grid;grid-template-rows:1fr auto;gap:8px;padding:0}.if>div{border-radius:8px;padding:10px 13px}
+
+.ba{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;font-size:15px;line-height:1.6}
+.ba>*{padding:10px 14px;border-radius:8px;align-content:center}.ba>.h{padding-block:0;font-weight:700;font-size:14px}.ba>.l,.ba>.h:first-child{padding-left:0}
+
+.st{display:grid;grid-template-columns:minmax(0,1.15fr) repeat(3,minmax(0,1fr));column-gap:14px}
+.st>div{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:8px;padding:12px;border-radius:10px;background:var(--gray)}
+.st>.k{background:none;padding-inline:0}.st>.now{background:var(--yl)}.st>.now small{color:inherit}
+.st>div>*{padding:8px 12px;border-radius:7px;line-height:1.45;font-size:15px;align-content:center}.st>.k>*{padding-inline:0}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.cards>div{border-radius:10px;padding:14px 16px;font-size:15px;line-height:1.65}.cards p{margin:0}
+
+.diff{font:14px/1.75 ui-monospace,Menlo,monospace;background:var(--gray);border-radius:10px;padding:12px 0}
+.diff span{display:block;padding:0 14px;overflow-wrap:anywhere}.diff .add{background:var(--gl);color:var(--gd)}.diff .rm{background:var(--rl);color:var(--rd)}
+
+.bar{display:flex;height:34px;border-radius:7px;overflow:hidden;gap:2px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;margin-top:8px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+
+ol{list-style:none;counter-reset:n;padding:0;margin-block:24px 0}
+ol li{counter-increment:n;display:grid;grid-template-columns:34px minmax(0,4fr) minmax(0,7fr);gap:4px 16px;padding:14px 0;border-top:1px solid var(--rule)}
+ol li::before{content:counter(n);font-weight:700;font-size:20px;line-height:1.35}
+ol p{margin:0;font-size:15px}ol a{display:block;font-size:15px}
+
+footer{background:var(--gray);font-size:14px}footer h2{font-size:18px}footer ul{padding-left:1.2em;margin-block:0 14px}
+
+@media(max-width:700px){
+.row{flex-direction:column}.row>div{flex:none}.row>i{flex:none;display:flex;align-items:center;gap:8px;padding:6px}.row>i::after{content:"↓";order:-1}
+.row>.if{border:1.5px solid var(--rule);border-radius:10px;padding:8px}
+.ba{grid-template-columns:1fr 1fr}.ba>.h{padding-inline:0}.ba>.h:first-child{grid-column:1/-1}.ba>.l{grid-column:1/-1;padding:10px 0 0}
+.st{display:block}.st>.k{display:none}.st>div{grid-template-rows:none;margin-bottom:12px}.st [data-k]::before{content:attr(data-k);display:block;font-size:13px}
+ol li{grid-template-columns:28px minmax(0,1fr)}ol li>p{grid-column:2}
+}
+</style></head><body>
+
+<header>
+<h1>確認メールを送れなくても、注文は確定できるようにする</h1>
+<ul>
+<li><b>何を</b>：確認メールの送信を、注文確定の処理から外し、後から別の処理で送る。</li>
+<li><b>なぜ</b>：メールサービスが止まると、注文まで失敗していた。</li>
+<li><b>注意</b>：同じメールが 2 通届く場合が、まれにある。</li>
+</ul>
+<small><a href="#">PR #123</a>・main 向け・レビュー中（2026-01-15 時点）</small>
+</header>
+
+<!-- 流れの比較: 上下に並べ、違う箇所を縦に揃える。結果の箱に色を付ける。1 つの .flow に .row は 1 本（2 本入れると、スマホで 1 本の流れに見える） -->
+<section>
+<h2>注文の確定が、メールの成否に左右されなくなる</h2>
+<figure>
+<div class="flow"><h3>変更前</h3><div class="row">
+<div class="old"><b>注文ボタンを押す</b><br>在庫と支払いを確かめる</div><i>その場で送る</i>
+<div class="old"><b>メールサービス</b><br>止まっている</div><i>失敗が返る</i>
+<div class="bad"><b>注文ごと取り消し</b><br>客は買えない</div></div></div>
+<div class="flow"><h3>変更後</h3><div class="row">
+<div class="old"><b>注文ボタンを押す</b><br>在庫と支払いを確かめる</div><i>予定を書く</i>
+<div class="keep"><b>送信待ちの表</b><br>1 分ごとに別の処理が読んで送る</div><i>待たずに返る</i>
+<div class="ok"><b>注文が確定</b><br>30 分以内に復旧すれば、メールも届く</div></div></div>
+</figure>
+</section>
+
+<!-- 場合ごとの前後: 背景の「何が困っていたか」や、条件で結果が変わる話に使う。全体の図で見せた場合（ここではサービスの停止）は載せない。用語の説明は、出てくる行に small で添える -->
+<section>
+<h2>背景：止まっていない日も、客が困っていた</h2>
+<div class="ba">
+<div class="h">注文したとき</div><div class="h">変更前</div><div class="h">変更後</div>
+<div class="l"><b>メールサービスが速い</b><small>外部の会社の送信サービス</small></div><div class="old">メールが同時に届く</div><div class="keep">1 分以内に届く</div>
+<div class="l"><b>メールサービスが遅い</b></div><div class="bad">注文ボタンが 30 秒固まる</div><div class="ok">すぐ確定する</div>
+<div class="l"><b>送信の後で支払いが失敗</b></div><div class="bad">買えていないのに、確認メールが届く</div><div class="ok">確定した注文にだけ届く</div>
+</div>
+</section>
+
+<!-- 条件の連なり: 外れたときの行き先を、条件のすぐ下に置く。条件が独立していて順番に意味がなければ .ba を使う -->
+<section>
+<h2>送る直前に 2 つ確かめ、外れたら送らない</h2>
+<div class="flow"><div class="row">
+<div class="if"><div class="old"><b>注文が有効か</b></div><div class="warn"><small>取り消し済み</small>送らずに終える</div></div><i>有効</i>
+<div class="if"><div class="old"><b>失敗が 5 回未満か</b></div><div class="bad"><small>5 回目</small>やめて担当者に通知</div></div><i>未満</i>
+<div class="ok"><b>メールを送る</b><br>送信済みの印を付ける</div>
+</div></div>
+</section>
+
+<!-- 段階の帯: 複数の PR・リリースにまたがるときに使う。行は要素、列は段階。行数を変えたら .st>div の span を、段階の数を変えたら .st の repeat を変える -->
+<section>
+<h2>3 段階の真ん中が、この PR</h2>
+<div class="st">
+<div class="k"><b>&nbsp;</b><div>送信待ちの表</div><div>別の処理での送信</div><div>その場での送信</div></div>
+<div><b>先行 PR<small>本番に反映済み</small></b><div class="ok" data-k="送信待ちの表">作った</div><div data-k="別の処理での送信">まだ無い</div><div class="old" data-k="その場での送信">動いている</div></div>
+<div class="now"><b>この PR</b><div class="keep" data-k="送信待ちの表">使い始める</div><div class="ok" data-k="別の処理での送信"><b>足す</b></div><div class="old" data-k="その場での送信">設定で切り替え</div></div>
+<div><b>後続 PR<small>1 週間の様子見の後</small></b><div class="keep" data-k="送信待ちの表">使う</div><div class="keep" data-k="別の処理での送信">動く</div><div class="del" data-k="その場での送信">消す</div></div>
+</div>
+</section>
+
+<!-- 差分: API・データ・設定の変化は実際の項目名で見せる。カード: 並列する事実を、意味の色で見せる -->
+<section>
+<h2>API には、送信の状態が 1 項目増える</h2>
+<div class="diff"><span>type Order {</span><span>&nbsp; id: ID!</span><span class="add">+ emailStatus: EmailStatus!</span><span>}</span></div>
+<h3>変わらないもの</h3>
+<div class="cards">
+<div class="keep"><h3>メールの文面</h3><p>送る場所が変わるだけ。</p></div>
+<div class="keep"><h3>発送のお知らせ</h3><p>以前から別の処理で送っている。</p></div>
+</div>
+</section>
+
+<!-- カード 1 枚は「事実 1〜2 文＋太字の問い」。5 枚以上は .cards の 250px を 320px にすると 3 列に揃う -->
+<section>
+<h2>判断してほしい点</h2>
+<div class="cards">
+<div class="warn"><h3>まれに 2 通届く</h3><p>送った直後、印を付ける前に止まると、もう一度送る。<b>許容してよいか。</b></p></div>
+<div class="warn"><h3>5 回で諦める</h3><p>30 分を超えて止まると、確認メールは届かない。<b>回数は足りるか。</b></p></div>
+<div class="warn"><h3>未確認：セール時の量</h3><p>1 分間に送りきれるかを試した記録が無い。<b>出す前に試すべきか。</b></p></div>
+<div class="ok"><h3>確認済み：呼び忘れは無い</h3><p>その場で送っていた 3 か所すべてに、切り替えが入っている。</p></div>
+</div>
+</section>
+
+<!-- 行数の帯の flex には、集計した行数をそのまま入れる -->
+<section>
+<h2>レビューの起点：人が読むのは 320 行</h2>
+<figure>
+<div class="bar" role="img" aria-label="実装 120 行、テスト 200 行、生成物 480 行"><div style="flex:120;background:var(--bd)"></div><div style="flex:200;background:var(--gd)"></div><div style="flex:480;background:var(--rule)"></div></div>
+<div class="lg"><span><i style="background:var(--bd)"></i><b>実装 120 行</b>（3 ファイル）</span><span><i style="background:var(--gd)"></i><b>テスト 200 行</b>（2 ファイル）</span><span><i style="background:var(--rule)"></i><b>生成物 480 行</b>（4 ファイル）読まなくてよい</span></div>
+</figure>
+<ol>
+<li><div><h3>後から送る処理の追加（起点）</h3><a href="#"><code>mail/worker.ts</code></a></div><p><b>重点的に見る場所。</b>送信と印付けの順番を見る。</p></li>
+<li><div><h3>その場での送信の置き換え</h3><a href="#"><code>order/confirm.ts</code></a><a href="#"><code>order/reorder.ts</code></a></div><p>注文の保存と送信の予定が、同じトランザクションに入っているかを見る。</p></li>
+</ol>
+</section>
+
+<footer>
+<h2>参照した資料</h2>
+<ul><li>この PR の本文と差分、変更前後の周辺コード</li><li>先行 PR：<a href="#">#118</a></li></ul>
+<p><b>報告だけが根拠で、確かめていないこと：</b>注文ボタンが 30 秒固まったこと。</p>
+<p><b>読めなかったもの：</b>なし</p>
+</footer>
+</body></html>
