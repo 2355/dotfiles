@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>注文メールの後送り</title>
-<!-- 架空の PR を題材にした見本。CSS は土台として使い、使わない部品の分は消す。title・claude:search・本文は PR に合わせて書き直す。部品を一通り見せるために節を多くしてあるので、全部は真似しない。この種の説明コメントは公開するページに残さない。 -->
+<title>✉️ 注文メールの後送り（PR #123）</title>
+<!-- 架空の PR を題材にした見本。CSS は土台として使い、使わない部品の分は消す。title・claude:search・本文は PR に合わせて書き直し、--head は SKILL.md の表の色に替える。部品を一通り見せるために節を多くしてあるので、全部は真似しない。この種の説明コメントは公開するページに残さない。 -->
 <meta name="claude:search" content="架空の PR #123 の解説ページ。注文確定と確認メールの送信を切り離す変更を、図とカードで説明するレビューガイド。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0f10);--ink:light-dark(#141516,#ececea);--sub:light-dark(#55595d,#a9adb1);--head:light-dark(#b8f5d0,#123524);
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0f10);--ink:light-dark(#141516,#ececea);--sub:light-dark(#55595d,#a9adb1);--head:#6b4423;
 --rule:light-dark(#d5d8da,#3a3e42);--gray:light-dark(#eff0f1,#1c1e20);--box:light-dark(#fff,#27292c);
 --bl:light-dark(#e3eefc,#14263d);--bd:light-dark(#2767b8,#7db2f5);
 --gl:light-dark(#e0f4e5,#12301d);--gd:light-dark(#1f7443,#6fd394);
@@ -17,7 +17,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,"Noto Sans JP","Hiragino Sans",sans-serif;overflow-x:clip}
 header,section,footer{padding:clamp(28px,4vw,52px) max(5vw,16px)}
 header>*,section>*,footer>*{max-width:1160px;margin-inline:auto}
-header{background:var(--head)}section+section{border-top:1px solid var(--rule)}
+header{background:var(--head);color:#fff}header a{text-decoration-color:currentColor}section+section{border-top:1px solid var(--rule)}
 h1{font-size:clamp(28px,4vw,44px);line-height:1.25;margin-block:0 18px;text-wrap:balance;word-break:auto-phrase}
 h2{font-size:clamp(22px,2.6vw,30px);line-height:1.35;margin-block:0 14px;word-break:auto-phrase}
 h3{font-size:17px;margin:0 0 4px;line-height:1.5}
@@ -43,7 +43,11 @@ figure{margin-block:18px 0}figcaption{margin-top:10px}
 .row>div{flex:1 1 0;border-radius:8px;padding:10px 13px;font-size:15px;line-height:1.55}
 .row>i{flex:0 0 104px;font-style:normal;font-size:13px;line-height:1.3;text-align:center;align-self:center;color:var(--sub);padding-inline:4px}
 .row>i::after{content:"→";display:block;font-size:22px;line-height:1;color:var(--ink)}
-.row>.if{display:grid;grid-template-rows:1fr auto;gap:8px;padding:0}.if>div{border-radius:8px;padding:10px 13px}
+
+.fc{overflow-x:auto}.fc svg{display:block;width:100%;min-width:760px;max-width:1000px;height:auto}
+.fc rect{fill:var(--box);stroke:var(--sub);stroke-width:1.5;rx:8px}.fc .ok rect{fill:var(--gl);stroke:var(--gd)}.fc .bad rect{fill:var(--rf);stroke:var(--rf)}.fc .del rect{fill:var(--rl);stroke:var(--rd);stroke-dasharray:6 4}
+.fc text{fill:currentColor;font-size:13.5px}.fc g text{text-anchor:middle}.fc g text:first-of-type{font-size:15px;font-weight:700}
+.fc polyline{fill:none;stroke:currentColor;stroke-width:1.5;marker-end:url(#arw)}.fc .mid{text-anchor:middle}
 
 .ba{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;font-size:15px;line-height:1.6}
 .ba>*{padding:10px 14px;border-radius:8px;align-content:center}.ba>.h{padding-block:0;font-weight:700;font-size:14px}.ba>.l,.ba>.h:first-child{padding-left:0}
@@ -71,7 +75,6 @@ footer{background:var(--gray);font-size:14px}footer h2{font-size:18px}footer ul{
 
 @media(max-width:700px){
 .row{flex-direction:column}.row>div{flex:none}.row>i{flex:none;display:flex;align-items:center;gap:8px;padding:6px}.row>i::after{content:"↓";order:-1}
-.row>.if{border:1.5px solid var(--rule);border-radius:10px;padding:8px}
 .ba{grid-template-columns:1fr 1fr}.ba>.h{padding-inline:0}.ba>.h:first-child{grid-column:1/-1}.ba>.l{grid-column:1/-1;padding:10px 0 0}
 .st{display:block}.st>.k{display:none}.st>div{grid-template-rows:none;margin-bottom:12px}.st [data-k]::before{content:attr(data-k);display:block;font-size:13px}
 ol li{grid-template-columns:28px minmax(0,1fr)}ol li>p{grid-column:2}
@@ -88,40 +91,48 @@ ol li{grid-template-columns:28px minmax(0,1fr)}ol li>p{grid-column:2}
 <small><a href="#">PR #123</a>・main 向け・レビュー中（2026-01-15 時点）</small>
 </header>
 
-<!-- 流れの比較: 上下に並べ、違う箇所を縦に揃える。結果の箱に色を付ける。1 つの .flow に .row は 1 本（2 本入れると、スマホで 1 本の流れに見える） -->
+<!-- フローチャート: 分岐・合流・戻りのある流れに使う。1 つの箱は 1 つの画面・処理・結果にし、分かれる条件は矢印に書く。色は、この PR で変わる箱にだけ付ける。
+座標の決め方: 箱は 208×60。列の x は 2 / 356 / 710 の 3 つまでとし、段は下に足す（viewBox の高さも増やす）。主な流れを左から右へ 1 段に揃え、4 つ目からは 3 列目の下へ続ける。外れる先は真下に置く。寄り道（登録してから元の流れに戻るなど）は、下の段の箱から右へ出し、合流先の箱の真下で上へ曲げる。戻りは段の間を通す。段の間は、横線を通さない所が 54、1 本通す所が 90、2 本通す所が 130（線どうしを 40 離す）。同じ箱に 2 本入るときは、入る位置を 40 以上離す。矢印の先は箱の 2 手前で止める。
+文字数の上限: 箱の 1 行目 12 字、2 行目 14 字、横の矢印 9 字、3 列目の縦の矢印 7 字（箱の中央より右に引いた線では、文字を線の左に置き text-anchor="end" にする。右に置くと枠で切れる）。1 ページに 2 枚置くなら、2 枚目は defs を省く（矢じりは 1 枚目のものが使われる）。 -->
 <section>
-<h2>注文の確定が、メールの成否に左右されなくなる</h2>
+<h2>注文はすぐ確定し、メールは後から別の処理が送る</h2>
 <figure>
-<div class="flow"><h3>変更前</h3><div class="row">
-<div class="old"><b>注文ボタンを押す</b><br>在庫と支払いを確かめる</div><i>その場で送る</i>
-<div class="old"><b>メールサービス</b><br>止まっている</div><i>失敗が返る</i>
-<div class="bad"><b>注文ごと取り消し</b><br>客は買えない</div></div></div>
-<div class="flow"><h3>変更後</h3><div class="row">
-<div class="old"><b>注文ボタンを押す</b><br>在庫と支払いを確かめる</div><i>予定を書く</i>
-<div class="keep"><b>送信待ちの表</b><br>1 分ごとに別の処理が読んで送る</div><i>待たずに返る</i>
-<div class="ok"><b>注文が確定</b><br>30 分以内に復旧すれば、メールも届く</div></div></div>
+<div class="fc"><svg viewBox="0 0 920 328" role="img" aria-label="注文はメールを待たずに確定する。メールは送信待ちの表から別の処理が送り、失敗したら表に戻し、5 回目の失敗で担当者に通知する">
+<defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g><rect x="2" y="2" width="208" height="60"/><text x="106" y="28">注文ボタンを押す</text><text x="106" y="48">在庫と支払いを確かめる</text></g>
+<polyline points="210,32 354,32"/><text class="mid" x="282" y="22">メールを待たない</text>
+<g><rect x="356" y="2" width="208" height="60"/><text x="460" y="28">注文が確定</text><text x="460" y="48">客の画面はここで終わり</text></g>
+<polyline points="40,62 40,150"/><text x="50" y="102">予定を書く</text>
+<g class="ok"><rect x="2" y="152" width="208" height="60"/><text x="106" y="178">送信待ちの表</text><text x="106" y="198">まだ送っていないメール</text></g>
+<polyline points="210,182 354,182"/><text class="mid" x="282" y="172">1 分ごとに読む</text>
+<g class="ok"><rect x="356" y="152" width="208" height="60"/><text x="460" y="178">注文を確かめる</text><text x="460" y="198">送る直前の状態を見る</text></g>
+<polyline points="564,182 708,182"/><text class="mid" x="636" y="172">有効</text>
+<g class="ok"><rect x="710" y="152" width="208" height="60"/><text x="814" y="178">メールを送る</text><text x="814" y="198">成功したら印を付ける</text></g>
+<polyline points="814,152 814,122 170,122 170,150"/><text class="mid" x="492" y="112">4 回目までの失敗は、表に戻して送り直す</text>
+<polyline points="460,212 460,264"/><text x="470" y="243">取り消し済み</text>
+<g class="ok"><rect x="356" y="266" width="208" height="60"/><text x="460" y="292">送らずに終える</text><text x="460" y="312">表から外す</text></g>
+<polyline points="814,212 814,264"/><text x="824" y="243">5 回目の失敗</text>
+<g class="ok"><rect x="710" y="266" width="208" height="60"/><text x="814" y="292">担当者に通知</text><text x="814" y="312">送り直しをやめる</text></g>
+</svg></div>
+<figcaption>緑が、この PR で足す処理。</figcaption>
 </figure>
 </section>
 
-<!-- 場合ごとの前後: 背景の「何が困っていたか」や、条件で結果が変わる話に使う。全体の図で見せた場合（ここではサービスの停止）は載せない。用語の説明は、出てくる行に small で添える -->
+<!-- 一直線の流れ: 分岐の無い流れに使う。結果の箱に色を付ける。前後を比べるなら .flow を上下に並べ、違う箇所を縦に揃える（ここでは変更後を全体の図で見せたので、変更前だけ）。1 つの .flow に .row は 1 本（2 本入れると、スマホで 1 本の流れに見える）
+場合ごとの前後: 条件で結果が変わる話に使う。ほかの図で見せた場合（ここではサービスの停止）は載せない。用語の説明は、出てくる行に small で添える -->
 <section>
-<h2>背景：止まっていない日も、客が困っていた</h2>
+<h2>背景：メールサービスの不調が、注文を巻き込んでいた</h2>
+<div class="flow"><h3>変更前、メールサービスが止まると</h3><div class="row">
+<div class="old"><b>注文ボタンを押す</b><br>在庫と支払いを確かめる</div><i>その場で送る</i>
+<div class="old"><b>メールサービス</b><br>止まっている</div><i>失敗が返る</i>
+<div class="bad"><b>注文ごと取り消し</b><br>客は買えない</div></div></div>
+<h3>止まっていない日も、客が困っていた</h3>
 <div class="ba">
 <div class="h">注文したとき</div><div class="h">変更前</div><div class="h">変更後</div>
 <div class="l"><b>メールサービスが速い</b><small>外部の会社の送信サービス</small></div><div class="old">メールが同時に届く</div><div class="keep">1 分以内に届く</div>
 <div class="l"><b>メールサービスが遅い</b></div><div class="bad">注文ボタンが 30 秒固まる</div><div class="ok">すぐ確定する</div>
 <div class="l"><b>送信の後で支払いが失敗</b></div><div class="bad">買えていないのに、確認メールが届く</div><div class="ok">確定した注文にだけ届く</div>
 </div>
-</section>
-
-<!-- 条件の連なり: 外れたときの行き先を、条件のすぐ下に置く。条件が独立していて順番に意味がなければ .ba を使う -->
-<section>
-<h2>送る直前に 2 つ確かめ、外れたら送らない</h2>
-<div class="flow"><div class="row">
-<div class="if"><div class="old"><b>注文が有効か</b></div><div class="warn"><small>取り消し済み</small>送らずに終える</div></div><i>有効</i>
-<div class="if"><div class="old"><b>失敗が 5 回未満か</b></div><div class="bad"><small>5 回目</small>やめて担当者に通知</div></div><i>未満</i>
-<div class="ok"><b>メールを送る</b><br>送信済みの印を付ける</div>
-</div></div>
 </section>
 
 <!-- 段階の帯: 複数の PR・リリースにまたがるときに使う。行は要素、列は段階。行数を変えたら .st>div の span を、段階の数を変えたら .st の repeat を変える -->
