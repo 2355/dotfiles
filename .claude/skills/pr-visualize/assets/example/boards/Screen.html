@@ -1,0 +1,19 @@
+<!-- 画面の前後: 画面が変わる PR では必ず置く。実物の画像があれば <div class="shot"><img src="shots/after.png" alt="…"></div> にする。無ければこの例のようにコードから描き、再現図だと書く。番号は Trace の番号と揃える。バッジのように親からわざと出す要素には data-overflow-ok を付ける -->
+<h1>商品名の下に、残りの数が出る</h1>
+<div class="cols2">
+<div class="stack"><h2>変更前</h2>
+<div class="shot" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<b>カート（2 点）</b>
+<div style="display: flex; gap: 16px"><div style="width: 88px; height: 88px; border-radius: 8px; background: #d9dee5"></div><div><b>陶器のマグカップ</b><br>2,400 円</div></div>
+<div style="display: flex; gap: 16px"><div style="width: 88px; height: 88px; border-radius: 8px; background: #d9dee5"></div><div><b>木のトレー</b><br>3,800 円</div></div>
+</div>
+<p>どちらが売り切れそうかは、わからない。</p></div>
+<div class="stack"><h2>変更後</h2>
+<div class="shot" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<b>カート（2 点）</b>
+<div style="display: flex; gap: 16px"><div style="width: 88px; height: 88px; border-radius: 8px; background: #d9dee5"></div><div><b>陶器のマグカップ</b><br>2,400 円<br><span style="display: inline-flex; gap: 8px; align-items: center; color: #b3261e; font-weight: 700">残りわずか（2 点）<span class="num">1</span></span></div></div>
+<div style="display: flex; gap: 16px"><div style="width: 88px; height: 88px; border-radius: 8px; background: #d9dee5"></div><div><b>木のトレー</b><br>3,800 円</div></div>
+</div>
+<p>マグカップだけ、急いだほうがよいとわかる。</p></div>
+</div>
+<small>コードから描いた再現図。実際の画面とは、字形や余白が違う。</small>

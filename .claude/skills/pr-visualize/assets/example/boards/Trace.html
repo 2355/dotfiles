@@ -1,0 +1,10 @@
+<!-- 画面とコードの対応: 画面の番号を、それを描くコードへ結ぶ。画面が変わる PR で、どのファイルがどこに効くかを見せたいときに置く。画面の無い PR では省く -->
+<h1>①は、3 つのファイルでできている</h1>
+<div class="cols2" style="grid-template-columns: 380px minmax(0, 1fr); gap: 32px">
+<div class="stack"><div class="shot" style="padding: 24px"><b>陶器のマグカップ</b><br>2,400 円<br><span style="display: inline-flex; gap: 8px; align-items: center; color: #b3261e; font-weight: 700">残りわずか（2 点）<span class="num">1</span></span></div><small>再現図</small></div>
+<div class="stack">
+<div class="card ok"><b><span class="num">1</span> 描く：CartItem</b><small><a href="#">cart/CartItem.tsx</a></small><div class="diff"><span class="add">+ {label && &lt;p className="low">{label}&lt;/p>}</span></div></div>
+<div class="card ok"><b>文言を決める：stockLabel</b><small><a href="#">cart/stockLabel.ts</a></small></div>
+<div class="card old"><b>在庫を返す：GET_STOCKS</b><small><a href="#">api/stock.graphql</a> ・ 前からある</small></div>
+</div>
+</div>

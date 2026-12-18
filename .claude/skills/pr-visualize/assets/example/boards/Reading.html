@@ -1,0 +1,14 @@
+<!-- 読む順番: 行数の帯の flex には、集計した行数をそのまま入れる。1 ファイルにつき、見るべき数行だけを抜き出し、その下に見る点を 1 文で書く -->
+<h1>252 行のうち、読むべき実装は 70 行</h1>
+<div class="stack">
+<div class="bar" role="img" aria-label="実装 70 行、テスト 110 行、生成物 72 行"><div style="flex: 70; background: #c2410c"></div><div style="flex: 110; background: #1a56b0"></div><div style="flex: 72; background: #d5dae1"></div></div>
+<div class="lg"><span><i style="background: #c2410c"></i><b>実装 70 行</b></span><span><i style="background: #1a56b0"></i><b>テスト 110 行</b></span><span><i style="background: #d5dae1"></i>生成物 72 行。読まなくてよい</span></div>
+</div>
+<div class="cols2">
+<div class="stack"><h2>1. 在庫をまとめて聞く（起点）</h2><small><a href="#">cart/useStock.ts</a></small>
+<div class="diff"><span class="add">+ const ids = items.map((i) => i.productId);</span><span class="add">+ return useQuery(STOCKS, { ids });</span></div>
+<p>商品ごとではなく、1 回で聞いているかを見る。</p></div>
+<div class="stack"><h2>2. 出すかどうかを決める</h2><small><a href="#">cart/stockLabel.ts</a></small>
+<div class="diff"><span class="add">+ if (stock == null || stock > 3) return null;</span><span class="add">+ return `残りわずか（${stock} 点）`;</span></div>
+<p>境目の 3 と、取得に失敗したときの扱いを見る。</p></div>
+</div>

@@ -1,0 +1,15 @@
+<!-- 分岐のある流れ: pv-map に箱を置き、pv-arrow でつなぐ。data-box は「x y 幅 高さ」。矢印の座標と文字の位置はスクリプトが計算する。
+箱は 1 つの画面・処理・結果にし、条件は矢印の label に書く。色は、この PR で変わる箱と困る結果の箱にだけ付ける。列の間隔は、label の文字数 × 14px + 40px 以上あける。
+pv-arrow の属性: kind（keep / ok / del / bad）、via="v"（縦に出てから横に曲がる。既定は横から縦）、shift="20"（同じ辺に 2 本出すときにずらす）、points="x,y x,y …"（戻りの線など、道筋を自分で決める）。
+箱をまとめる背景の帯は、<div class="band" data-box="x y 幅 高さ">帯の名前</div> で置く -->
+<h1>カートを開くたびに、在庫をまとめて聞く</h1>
+<pv-map size="1072 340">
+<div class="n old" data-id="open" data-box="0 20 240 84"><span><b>カートを開く</b><br>商品はすぐ表示する</span></div>
+<div class="n ok" data-id="ask" data-box="400 20 260 84"><span><b>在庫を聞く</b><br>全商品を 1 回で</span></div>
+<div class="n ok" data-id="show" data-box="820 20 252 84"><span><b>「残りわずか」を出す</b><br>残りの数も添える</span></div>
+<div class="n old" data-id="none" data-box="820 220 252 84"><span><b>何も出さない</b><br>今までと同じ見た目</span></div>
+<pv-arrow from="open" to="ask" label="表示の後で"></pv-arrow>
+<pv-arrow from="ask" to="show" label="3 点以下"></pv-arrow>
+<pv-arrow from="ask" to="none" via="v" label="4 点以上"></pv-arrow>
+</pv-map>
+<small>緑が、この PR で足す処理。</small>

@@ -1,0 +1,34 @@
+{
+  "title": "🛒 カートの残りわずか（PR #123）",
+  "chapters": [
+    {
+      "title": "1. 買い逃しを減らす施策の、最初の一歩",
+      "boards": [
+        { "file": "Main", "title": "この PR の全体像" },
+        { "file": "Place", "title": "施策のどの部分か" }
+      ]
+    },
+    {
+      "title": "2. 何が変わるか",
+      "boards": [
+        { "file": "Screen", "title": "カートの画面" },
+        { "file": "When", "title": "どの商品に付くか" }
+      ]
+    },
+    {
+      "title": "3. 仕組み",
+      "boards": [{ "file": "Flow", "title": "在庫を取りに行く流れ" }]
+    },
+    {
+      "title": "4. コードの読み方",
+      "boards": [
+        { "file": "Reading", "title": "読む順番" },
+        { "file": "Trace", "title": "画面とコードの対応" }
+      ]
+    },
+    {
+      "title": "5. 判断してほしいこと",
+      "boards": [{ "file": "Points", "title": "論点と、確認の進み具合" }]
+    }
+  ]
+}

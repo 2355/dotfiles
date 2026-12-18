@@ -1,0 +1,67 @@
+/* pr-visualize のパネル共通の見た目。build.mjs が全パネルに埋め込む */
+body{margin:0}
+a{color:#1a56b0}a:hover{color:#123c7c}
+.pv{box-sizing:border-box;padding:56px 64px;display:flex;flex-direction:column;gap:24px;background:#fff;color:#1c2024;font:16px/26px "Noto Sans JP","Hiragino Sans",sans-serif}
+.pv *{box-sizing:border-box}
+.pv h1{margin:0;font-size:30px;line-height:42px}
+.pv h2{margin:0;font-size:18px;line-height:28px}
+.pv p{margin:0}
+.pv .lead{font-size:18px;line-height:28px;color:#3b4149}
+.pv small{font-size:14px;line-height:22px;color:#5d6670}
+.pv code{font:13px/20px Menlo,Consolas,monospace;overflow-wrap:anywhere}
+
+/* 意味の色。箱・カード・表のセルのどれにも付けられる */
+.pv .old{background:#fff;border:1px solid #c9ced6}
+.pv .keep{background:#e8f0fb;border:2px solid #1a56b0}
+.pv .ok{background:#e3f5ea;border:2px solid #2e7d4f}
+.pv .del{background:#fdecec;border:2px dashed #b23b3b}
+.pv .bad{background:#b3261e;border:2px solid #b3261e;color:#fff}
+.pv .warn{background:#fff3cc;border:2px solid #c99a1b}
+.pv .base{background:#f3f5f8}
+.pv .next{background:#fff;border:2px dashed #94a3b8}
+.pv .bad small{color:inherit}.pv .warn small,.pv .ok small,.pv .del small,.pv .keep small{color:#3b4149}
+
+/* 横に並べる。列の数は cols2〜cols5 */
+.pv .cols2,.pv .cols3,.pv .cols4,.pv .cols5{display:grid;gap:20px}
+.pv .cols2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pv .cols3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pv .cols4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pv .cols5{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.pv .stack{display:flex;flex-direction:column;gap:12px}
+.pv .card{padding:16px 18px;border-radius:12px;display:flex;flex-direction:column;gap:8px}
+.pv .card b{font-size:18px;line-height:28px}
+.pv .card p b{font-size:inherit;line-height:inherit}
+
+/* 一直線の流れ。子はカードと <i>→</i> を交互に置く */
+.pv .row{display:flex;gap:14px;align-items:stretch}
+.pv .row>*{flex:1 1 0;min-width:0}
+.pv .row>i{flex:none;align-self:center;font-style:normal;font-size:28px;line-height:40px;color:#5d6670}
+.pv .tag{align-self:flex-start;padding:2px 12px;border-radius:14px;background:#c2410c;color:#fff;font-size:14px;line-height:24px;font-weight:700}
+
+/* 画面。実物の画像は img、コードから描いた再現図は div で入れる */
+.pv .shot{border:1px solid #c9ced6;border-radius:12px;overflow:hidden;background:#fff;position:relative}
+.pv .shot img{display:block;width:100%;height:auto}
+.pv .num{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:14px;background:#c2410c;color:#fff;font-size:15px;line-height:1;font-weight:700}
+
+/* 分岐のある図。pv-map が展開される先 */
+.pv .map{flex:none}
+.pv .map .n{padding:8px 12px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:10px;font-size:15px;line-height:22px}
+.pv .map .n b{font-size:16px}
+.pv .map .band{border-radius:12px;background:#f3f5f8;padding:10px 16px;font-weight:700;font-size:15px}
+.pv .map .lb{font-size:14px;line-height:18px;font-weight:700;text-align:center;white-space:nowrap}
+
+/* 表・段階の帯・差分・行数の帯 */
+.pv .t{border-collapse:separate;border-spacing:6px;width:100%;table-layout:fixed;font-size:15px;line-height:24px}
+.pv .t th,.pv .t td{text-align:left;vertical-align:middle;padding:10px 14px;border-radius:8px;overflow-wrap:anywhere}
+.pv .t thead th{padding-block:2px;font-size:14px;color:#3b4149}
+.pv .t tbody th{padding-left:0}
+.pv .t .now{background:#fff3cc;color:#1c2024}
+.pv .diff{margin:0;padding:10px 0;border-radius:8px;background:#f3f5f8;font:13px/22px Menlo,Consolas,monospace}
+.pv .diff>span{display:block;padding:0 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pv .diff .add{background:#dff3e6;color:#1f5c39}
+.pv .diff .rm{background:#fdecec;color:#9a2f2f}
+.pv .diff .hit{background:#fff3cc}
+.pv .bar{display:flex;gap:4px;height:40px}
+.pv .bar div{border-radius:6px}
+.pv .lg{display:flex;flex-wrap:wrap;gap:6px 24px}
+.pv .lg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-1px}
