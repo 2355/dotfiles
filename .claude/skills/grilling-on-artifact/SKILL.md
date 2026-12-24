@@ -125,9 +125,12 @@ node ${CLAUDE_SKILL_DIR}/assets/grill-wait.js answer /Users/me/.cache/grilling/2
 ### 3. 回答を受け取って次のラウンドを出す
 
 1. `$D/answers/rNN.json` を読む。
+   - `premiseNote` があれば最初に読む。議題の立て方・調査結果・変更の地図など、質問より手前の前提への指摘が入っている。指摘が正しければ前提を直し、frontier と変更の地図を組み直す。納得できなければ根拠を添えて元の前提を維持してよい。
+   - `premiseNote` があるときは、`answers` に一部の質問しか入っていないことがある。前提が崩れて答えようがなかった質問なので、前提を見直したうえで、まだ必要なら次のラウンドで聞き直す。聞き直す質問も新しい ID にする。同じ ID だと決定ログに同じ Qn が 2 回出る。
+   - 同じく `premiseNote` があるとき、選択肢を選ばずに補足だけを書いた質問は `choice: "other"` と `note` で届く。`note` を回答ではなく、その質問への補足として読む。
    - `choice` が `"recommended"` なら推奨回答、`"option"` なら `option` の文字列を採用する。`"other"` なら `note` が回答本体。
    - どの選択でも `note` があれば必ず読む。補足、質問、反論が入っている。納得できない反論は鵜呑みにせず、根拠を添えて推奨を維持してよい。
-2. `note` への返答を、回答済みの `$D/rounds/rNN.json` に `replies` として**質問 ID ごと**に追記する。ページは返答を、ユーザの補足と並べた Q&A カードとして次の画面の冒頭と決定ログに出す。
+2. `note` への返答を、回答済みの `$D/rounds/rNN.json` に `replies` として**質問 ID ごと**に追記する。`premiseNote` への返答は `replies.premise` に書き、前提をどう直したか（または直さない理由）を示す。ページは返答を、ユーザの補足と並べた Q&A カードとして次の画面の冒頭と決定ログに出す。
    - 返答は補足 1 件ごとに独立させる。`preface` や `conclusionNote` にまとめて書くと、どの補足への答えかが読み取れなくなる。
    - 結論を 1 文目に置き、根拠は箇条書きで続ける。
    - 単なる同意や感想など、返す内容が無い `note` には書かなくてよい。
@@ -183,7 +186,7 @@ node ${CLAUDE_SKILL_DIR}/assets/grill-wait.js answer /Users/me/.cache/grilling/2
       "recommended": "30 日の猶予期間を設けて失効（再ログインの集中を避けつつ、旧コードを期限付きで消せる）"
     }
   ],
-  "replies": { "Q5": "切れません。\n\n- 失効させるのはアプリの Cookie セッションだけ\n- IdP 側のセッションは残るので、再ログインはワンクリックで済む" }
+  "replies": { "premise": "（任意。premiseNote への返答）", "Q5": "切れません。\n\n- 失効させるのはアプリの Cookie セッションだけ\n- IdP 側のセッションは残るので、再ログインはワンクリックで済む" }
 }
 ```
 
@@ -194,7 +197,7 @@ node ${CLAUDE_SKILL_DIR}/assets/grill-wait.js answer /Users/me/.cache/grilling/2
 - `recommended` は 1〜2 文にし、理由を括弧で添える。
 - `options` は選択肢があるときだけ付ける。推奨と同じ内容を入れてもよい。「推奨どおりでよい」と「その他（補足欄に書く）」はページが常に出す。
 - `optionDiagrams` は `options` と同じ順・同じ長さにし、図の無い選択肢は `null` にする。ずれると別の選択肢に図が付く。
-- `replies` は、回答を読んだ**後で**追記する。新しいラウンドを書くときには含めない。
+- `replies` は、回答を読んだ**後で**追記する。新しいラウンドを書くときには含めない。キーは質問 ID で、`premise` だけは `premiseNote` への返答に使う。
 - 回答済みのラウンドの `questions` は書き換えない。決定ログが実際に聞いた内容と食い違う。
 
 ### `answers/rNN.json`（サーバが書く）
@@ -202,11 +205,14 @@ node ${CLAUDE_SKILL_DIR}/assets/grill-wait.js answer /Users/me/.cache/grilling/2
 ```json
 {
   "answers": { "Q5": { "choice": "option", "option": "即時失効", "note": "社内ツールなので再ログインは問題ない。SSO 側のセッションも切れる？" } },
+  "premiseNote": "そもそも旧 Cookie セッションを使っているのは管理画面だけでは？",
   "answeredAt": "2026-11-16T09:21:03.493Z"
 }
 ```
 
-`choice` は `"recommended"` / `"option"` / `"other"`。`option` は `choice: "option"` のときだけ、`note` は補足欄に書かれたときだけ入る。
+- `choice` は `"recommended"` / `"option"` / `"other"`。`option` は `choice: "option"` のときだけ、`note` は補足欄に書かれたときだけ入る。
+- `premiseNote` は、ページの「前提への指摘」欄に書かれたときだけ入る。ラウンド全体への指摘で、特定の質問には紐づかない。
+- `premiseNote` があるときは、未回答の質問が `answers` から抜けていることがある（手順 3）。
 
 ### `final.json`（サーバが書く）
 

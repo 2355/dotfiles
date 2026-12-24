@@ -9,6 +9,6 @@ curl -s -X POST -H 'content-type: application/json' \
 ```
 
 - 回答ファイルは必ずサーバに書かせる。書き手がサーバだけだから、ブラウザからの同時送信を弾ける。
-- `answers` の形は `answers/rNN.json` と同じ。
+- `answers` の形は `answers/rNN.json` と同じ。前提への指摘は `"premiseNote": "…"` として `answers` と並べて送る（指摘があれば `answers` は空でもよい）。
 - `{"ok":true}` 以外が返ったら、ブラウザから先に送信された可能性がある。`answers/rNN.json` を読み、どちらの回答を採るかをユーザに確かめる。
 - POST すると、そのラウンドの待機コマンドも終わって通知が来る。処理済みなので無視してよい。

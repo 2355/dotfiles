@@ -77,7 +77,7 @@ function state() {
       const round = readJson(path.join(roundsDir, f));
       if (!round || typeof round !== 'object') return null;
       const ans = readJson(path.join(answersDir, f));
-      return { ...round, id, ...(ans ? { answers: ans.answers, answeredAt: ans.answeredAt } : {}) };
+      return { ...round, id, ...(ans ? { answers: ans.answers, premiseNote: ans.premiseNote, answeredAt: ans.answeredAt } : {}) };
     })
     .filter(Boolean)
     .sort((a, b) => (a.n ?? 0) - (b.n ?? 0));
@@ -166,12 +166,17 @@ const server = http.createServer(async (req, res) => {
       const s = state();
       if (!ROUND_ID.test(id) || !s.rounds.some((r) => r.id === id)) return send(res, 404, { error: 'no_such_round' });
       if (!validAnswers(body.answers)) return send(res, 400, { error: 'invalid_answers' });
+      // 前提への指摘があれば、前提が崩れて答えようのない質問を未回答のまま送れる。指摘も回答も無い送信は弾く
+      const premiseNote = typeof body.premiseNote === 'string' ? body.premiseNote.trim() : '';
+      if (!premiseNote && !Object.keys(body.answers).length) return send(res, 400, { error: 'empty_answers' });
       // 古いタブから前のラウンドへ送られても、Claude は最新ラウンドの回答しか待っていない
       if (s.meta?.status !== 'asking' && s.meta?.status !== undefined) return send(res, 409, { error: 'not_asking' });
       if (s.rounds[s.rounds.length - 1].id !== id) {
         return send(res, 409, { error: s.rounds.find((r) => r.id === id)?.answers ? 'already_answered' : 'stale_round' });
       }
-      const ok = createOnce(path.join(answersDir, `${id}.json`), { answers: body.answers, answeredAt: new Date().toISOString() });
+      const ok = createOnce(path.join(answersDir, `${id}.json`), {
+        answers: body.answers, ...(premiseNote ? { premiseNote } : {}), answeredAt: new Date().toISOString(),
+      });
       return ok ? send(res, 200, { ok: true }) : send(res, 409, { error: 'already_answered' });
     }
 

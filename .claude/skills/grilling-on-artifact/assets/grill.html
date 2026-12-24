@@ -35,6 +35,8 @@ ul{margin:0;padding-left:1.3em}
 .muted{color:var(--muted)}
 .prose{display:grid;gap:8px}
 .preface{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+/* 前提への指摘は質問への回答とは別物なので、質問カードの手前に区切って置く */
+.premise{border-left:3px solid var(--warn);padding:6px 12px}
 .log > details{border-top:1px solid var(--line);padding-block:8px}
 .log > details > summary{cursor:pointer;font-weight:600}
 .log .entries{display:grid;gap:10px;margin-top:10px}
@@ -154,6 +156,12 @@ button:disabled{opacity:.45;cursor:default}
     const r = d?.replies;
     return r && typeof r === 'object' && !Array.isArray(r) && Object.hasOwn(r, qid) && typeof r[qid] === 'string' ? r[qid] : '';
   };
+  const premiseExchange = (d) => {
+    const note = typeof d?.premiseNote === 'string' ? d.premiseNote : '';
+    const reply = replyOf(d, 'premise');
+    return (note ? `<div class="said ask"><b>あなたの指摘</b><div class="prose">${md(note)}</div></div>` : '')
+      + (reply ? `<div class="said reply"><b>Claude の回答</b><div class="prose">${md(reply)}</div></div>` : '');
+  };
   const exchange = (a, reply) =>
     (a?.note ? `<div class="said ask"><b>あなたの補足</b><div class="prose">${md(a.note)}</div></div>` : '')
     + (reply ? `<div class="said reply"><b>Claude の回答</b><div class="prose">${md(reply)}</div></div>` : '');
@@ -162,8 +170,9 @@ button:disabled{opacity:.45;cursor:default}
   // 補足欄の質問への答えを次の画面の冒頭に出し、どの質問への答えかを見失わせないため
   function renderReplies(d) {
     const qs = (d?.questions || []).filter((q) => replyOf(d, q.id));
-    if (!qs.length) return '';
-    return `<section class="replies"><h2>Round ${esc(d.n)} の補足への回答</h2>${qs.map((q) => `
+    const premise = premiseExchange(d);
+    if (!qs.length && !premise) return '';
+    return `<section class="replies"><h2>Round ${esc(d.n)} の補足への回答</h2>${premise ? `<article class="qa"><div class="qa-head">前提への指摘</div>${premise}</article>` : ''}${qs.map((q) => `
       <article class="qa">
         <div class="qa-head"><span class="qid">${esc(q.id)}</span>${esc(q.title)}</div>
         ${exchange(d.answers?.[q.id], replyOf(d, q.id))}
@@ -179,15 +188,21 @@ button:disabled{opacity:.45;cursor:default}
     return done.length ? done[done.length - 1] : null;
   };
 
+  function isAnswered(r, q) {
+    const a = drafts[r.id]?.[q.id];
+    if (!a?.choice) return false;
+    // ラウンドが書き換えられて選択肢の文言が変わった場合、古い選択を有効扱いにしない
+    if (a.choice === 'option') return Array.isArray(q.options) && q.options[a.optionIndex] === a.option;
+    return a.choice !== 'other' || (a.note || '').trim().length > 0;
+  }
+  // 前提への指摘は下書きの中で質問 ID と衝突しないキーに置く
+  const PREMISE = '__premise';
+  const premiseDraft = (rid) => typeof drafts[rid]?.[PREMISE] === 'string' ? drafts[rid][PREMISE] : '';
+  // 前提が崩れていると質問に答えようがないので、指摘があれば未回答が残っていても送れる
   function isComplete(r) {
     const qs = r.questions || [];
-    return qs.length > 0 && qs.every((q) => {
-      const a = drafts[r.id]?.[q.id];
-      if (!a?.choice) return false;
-      // ラウンドが書き換えられて選択肢の文言が変わった場合、古い選択を有効扱いにしない
-      if (a.choice === 'option') return Array.isArray(q.options) && q.options[a.optionIndex] === a.option;
-      return a.choice !== 'other' || (a.note || '').trim().length > 0;
-    });
+    if (premiseDraft(r.id).trim()) return true;
+    return qs.length > 0 && qs.every((q) => isAnswered(r, q));
   }
 
   // ---- 描画 ----
@@ -198,7 +213,7 @@ button:disabled{opacity:.45;cursor:default}
     return JSON.stringify({
       loaded, status: meta?.status, topic: meta?.topic, summary: meta?.summary, note: meta?.conclusionNote,
       fb: meta?.finalFeedback ?? null, cur: cur ? [cur.id, cur.questions, cur.preface, cur.prefaceDiagram] : null,
-      done: rounds.filter((r) => r.answers).map((r) => [r.id, r.questions, r.answers, r.replies, r.prefaceDiagram]),
+      done: rounds.filter((r) => r.answers).map((r) => [r.id, r.questions, r.answers, r.premiseNote, r.replies, r.prefaceDiagram]),
       notice: notice && [notice.scope, notice.text], offline, sending, summaryDiagram: meta?.summaryDiagram,
     });
   }
@@ -243,6 +258,9 @@ button:disabled{opacity:.45;cursor:default}
       <section class="prose" data-round="${esc(rid)}">
         <h2>Round ${esc(cur.n)} — ${esc(cur.questions?.length ?? 0)} 問</h2>
         ${cur.preface || cur.prefaceDiagram ? `<div class="preface prose">${md(cur.preface)}${fig(cur.prefaceDiagram)}</div>` : ''}
+        <label class="note premise">前提への指摘（任意）: 議題の立て方・調査結果・変更の地図などに気になる点があれば。書くと未回答の質問があっても送信でき、Claude が前提を見直してから聞き直します
+          <textarea id="premise-note" maxlength="4000">${esc(premiseDraft(rid))}</textarea>
+        </label>
       </section>
       ${(cur.questions || []).map((q) => renderQuestion(rid, q)).join('')}
       <div class="sticky bar">
@@ -274,6 +292,7 @@ button:disabled{opacity:.45;cursor:default}
     if (!done.length) return '';
     return `<section class="log"><h2>これまでの決定</h2>${done.map((d) => `
       <details><summary>Round ${esc(d.n)}（${esc(d.questions?.length ?? 0)} 問）</summary><div class="entries">${fig(d.prefaceDiagram)}${
+        premiseExchange(d) ? `<div class="entry"><div class="entry-q">前提への指摘</div>${premiseExchange(d)}</div>` : ''}${
         (d.questions || []).map((q) => `<div class="entry">
           <div class="entry-q"><span class="qid">${esc(q.id)}</span>${esc(q.title)}</div>
           ${renderAsked(q, d.answers?.[q.id])}
@@ -361,13 +380,20 @@ button:disabled{opacity:.45;cursor:default}
     const answers = {};
     for (const q of cur.questions) {
       const a = drafts[rid][q.id];
+      // 前提への指摘だけで送るときは、答えていない質問を送らない（Claude が聞き直す）。
+      // ただし補足を書いた質問は、その補足を捨てないよう「その他」として送る
+      if (!isAnswered(cur, q)) {
+        if (a?.note?.trim()) answers[q.id] = { choice: 'other', note: a.note.trim() };
+        continue;
+      }
       answers[q.id] = {
         choice: a.choice,
         ...(a.choice === 'option' ? { option: a.option } : {}),
         ...(a.note?.trim() ? { note: a.note.trim() } : {}),
       };
     }
-    const ok = await post(rid, '/api/answer', { round: rid, answers }, '送信しました。Claude が次の質問を準備しています。');
+    const premiseNote = premiseDraft(rid).trim();
+    const ok = await post(rid, '/api/answer', { round: rid, answers, ...(premiseNote ? { premiseNote } : {}) }, '送信しました。Claude が次の質問を準備しています。');
     if (ok) { try { localStorage.removeItem(draftKey(rid)); } catch {} }
   }
 
@@ -412,6 +438,13 @@ button:disabled{opacity:.45;cursor:default}
 
   root.addEventListener('input', (ev) => {
     if (ev.target.id === 'final-note') { finalDraft = ev.target.value; return; }
+    if (ev.target.id === 'premise-note') {
+      const cur = current(); if (!cur) return;
+      drafts[cur.id][PREMISE] = ev.target.value;
+      saveDraft(cur.id);
+      refreshSendButton();
+      return;
+    }
     const qid = ev.target.dataset?.note; if (!qid) return;
     const cur = current(); if (!cur) return;
     const rid = cur.id;
