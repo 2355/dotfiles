@@ -1,10 +1,10 @@
 ---
 name: prompt-review
 description: >
-  このスキルは、ユーザーが「プロンプトをレビューして」「対話履歴を分析して」「理解度を診断して」
-  と依頼したとき、または /prompt-review で呼び出されたときに使用する。
   過去のAIエージェント対話履歴（Claude Code, GitHub Copilot Chat, Cline, Roo Code, Windsurf,
   Antigravity, OpenCode）を読み取り、技術理解度・プロンプティングパターン・AI依存度を推定してレポートを生成する。
+  ユーザーが「プロンプトをレビューして」「対話履歴を分析して」「理解度を診断して」
+  と依頼したとき、または /prompt-review で呼び出されたときに使用する。
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash
 context: fork
@@ -162,7 +162,7 @@ Claude Code はユーザーに「〜しますか？」と確認を求めるこ�
 ### 出力ルール
 
 1. `reports/` ディレクトリが存在しない場合は Bash で `mkdir -p reports` を実行
-2. Write ツールを使って `reports/prompt-review-YYYY-MM-DD.md` に書き出す（YYYYMMDDは実行日）
+2. Write ツールを使って `reports/prompt-review-YYYY-MM-DD.md` に書き出す（YYYY-MM-DD は実行日）
 3. レポート生成後、ファイルパスをユーザーに通知する
 
 ### 記述上の注意
